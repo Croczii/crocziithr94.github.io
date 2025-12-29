@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lernquiz</title>
+  <style>
+    :root{
+      --bg:#0b1020;
+      --card:#121a33;
+      --muted:#93a4c7;
+      --text:#e9efff;
+      --border:#243055;
+      --green:#1f8a4c;
+      --greenBg:rgba(31,138,76,.18);
+      --red:#d03b3b;
+      --redBg:rgba(208,59,59,.16);
+      --btn:#2a3a6b;
+      --btnHover:#314684;
+      --shadow: 0 12px 30px rgba(0,0,0,.30);
+      --radius: 16px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(1200px 600px at 20% 0%, rgba(70,98,190,.25), transparent 60%),
+                  radial-gradient(900px 500px at 80% 20%, rgba(153,70,190,.20), transparent 55%),
+                  var(--bg);
+      color:var(--text);
+      line-height:1.35;
+    }
+    header{
+      max-width: 980px;
+      margin: 28px auto 10px;
+      padding: 0 18px;
+      display:flex;
+      gap:16px;
+      align-items:flex-start;
+      justify-content:space-between;
+    }
+    h1{margin:0;font-size: 22px;letter-spacing:.2px}
+    .sub{color:var(--muted);margin-top:6px;font-size: 14px}
+    .wrap{
+      max-width: 980px;
+      margin: 12px auto 60px;
+      padding: 0 18px;
+    }
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      margin: 14px 0;
+    }
+    .qhead{
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      align-items:flex-start;
+      margin-bottom: 12px;
+    }
+    .qnum{color:var(--muted);font-size:13px}
+    .qtext{font-size: 16px; margin-top: 6px}
+    .options{
+      display:grid;
+      gap:10px;
+      margin-top: 12px;
+    }
+    .opt{
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 12px;
+      display:flex;
+      gap:10px;
+      align-items:flex-start;
+      background: rgba(255,255,255,.02);
+      cursor:pointer;
+      transition: transform .03s ease, border-color .15s ease, background .15s ease;
+      user-select:none;
+    }
+    .opt:hover{ border-color: rgba(147,164,199,.55); background: rgba(255,255,255,.04);}
+    .opt input{ margin-top: 2px; transform: scale(1.05); }
+    .opt .key{
+      width: 26px;
+      height: 26px;
+      border-radius: 9px;
+      display:grid;
+      place-items:center;
+      font-weight: 700;
+      color: #cfe0ff;
+      background: rgba(42,58,107,.65);
+      border: 1px solid rgba(36,48,85,.8);
+      flex: 0 0 auto;
+    }
+    .opt .label{ flex: 1 1 auto; }
+    .opt.correct{
+      border-color: rgba(31,138,76,.8);
+      background: var(--greenBg);
+    }
+    .opt.correct .key{ background: rgba(31,138,76,.35); border-color: rgba(31,138,76,.7); }
+    .opt.wrong{
+      border-color: rgba(208,59,59,.9);
+      background: var(--redBg);
+    }
+    .opt.wrong .key{ background: rgba(208,59,59,.28); border-color: rgba(208,59,59,.8); }
+    .controls{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-top: 14px;
+      align-items:center;
+    }
+    button{
+      border: 1px solid rgba(147,164,199,.35);
+      background: var(--btn);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 12px;
+      cursor:pointer;
+      font-weight: 650;
+      letter-spacing:.2px;
+      transition: background .15s ease, transform .03s ease, opacity .15s ease;
+    }
+    button:hover{ background: var(--btnHover); }
+    button:active{ transform: translateY(1px); }
+    button[disabled]{ opacity: .55; cursor:not-allowed; }
+    .pill{
+      border: 1px solid rgba(147,164,199,.35);
+      border-radius: 999px;
+      padding: 7px 10px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .explain{
+      margin-top: 10px;
+      color: #c9d8ff;
+      font-size: 14px;
+      border-left: 3px solid rgba(147,164,199,.35);
+      padding-left: 10px;
+      display:none;
+    }
+    .result{
+      position: sticky;
+      bottom: 14px;
+      margin-top: 18px;
+      border-radius: 18px;
+      padding: 14px 16px;
+      border: 1px solid rgba(147,164,199,.35);
+      background: rgba(10,14,28,.75);
+      backdrop-filter: blur(10px);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+    .result strong{ font-size: 16px; }
+    .small{ font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .rightcol{ display:flex; gap:10px; align-items:center; flex-wrap:wrap;}
+    .footerNote{
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 14px;
+      opacity:.95;
+    }
+    .kbd{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 12px;
+      border: 1px solid rgba(147,164,199,.35);
+      padding: 1px 6px;
+      border-radius: 8px;
+      color:#cfe0ff;
+      background: rgba(255,255,255,.03);
+    }
+    @media (max-width:560px){
+      .result{ flex-direction:column; align-items:flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Lernquiz</h1>
+      <div class="sub">Antwort auswählen → <span class="kbd">Prüfen</span> → direktes Feedback (grün/rot). Am Ende bekommst du Anzahl & Prozent richtig.</div>
+    </div>
+    <div class="pill" id="progressPill">0 / 0 geprüft</div>
+  </header>
+
+  <div class="wrap" id="quizRoot"></div>
+
+  <div class="wrap">
+    <div class="result" id="resultBar">
+      <div>
+        <strong id="scoreText">Noch nicht gestartet</strong>
+        <div class="small" id="scoreSub">Prüfe Fragen, um die Auswertung zu sehen.</div>
+      </div>
+      <div class="rightcol">
+        <button id="resetBtn" type="button">Quiz zurücksetzen</button>
+        <span class="pill" id="percentPill">0%</span>
+      </div>
+    </div>
+
+    <div class="footerNote">
+      <div><strong>Fragen hinzufügen:</strong> Öffne die Datei <span class="kbd">questions.js</span> und füge dort neue Blöcke in <span class="kbd">QUESTIONS</span> hinzu (id, Frage, Optionen, richtige Lösung).</div>
+    </div>
+  </div>
+
+  <script src="questions.js"></script>
+  <script>
+    // --- Helpers ---
+    const deepClone = (x) => JSON.parse(JSON.stringify(x));
+    const normalizeKey = (k) => String(k).trim().toUpperCase();
+
+    // State
+    const state = {
+      questions: deepClone(typeof QUESTIONS !== "undefined" ? QUESTIONS : []),
+      checked: {},      // qid -> { isCorrect, selectedKeys[] }
+    };
+
+    const root = document.getElementById("quizRoot");
+    const progressPill = document.getElementById("progressPill");
+    const scoreText = document.getElementById("scoreText");
+    const scoreSub = document.getElementById("scoreSub");
+    const percentPill = document.getElementById("percentPill");
+    const resetBtn = document.getElementById("resetBtn");
+
+    function isMultiCorrect(q){
+      return Array.isArray(q.correct) && q.correct.length > 1;
+    }
+
+    function computeScore(){
+      const total = state.questions.length;
+      const checkedCount = Object.keys(state.checked).length;
+      let correctCount = 0;
+      for (const qid of Object.keys(state.checked)){
+        if (state.checked[qid].isCorrect) correctCount++;
+      }
+      const percent = total === 0 ? 0 : Math.round((correctCount / total) * 100);
+      return { total, checkedCount, correctCount, percent };
+    }
+
+    function updateScoreUI(){
+      const { total, checkedCount, correctCount, percent } = computeScore();
+      progressPill.textContent = `${checkedCount} / ${total} geprüft`;
+      percentPill.textContent = `${percent}%`;
+
+      if (checkedCount === 0){
+        scoreText.textContent = "Noch nicht gestartet";
+        scoreSub.textContent = "Prüfe Fragen, um die Auswertung zu sehen.";
+        return;
+      }
+      scoreText.textContent = `${correctCount} von ${total} richtig`;
+      scoreSub.textContent = `Das sind ${percent}% richtig beantwortet.`;
+    }
+
+    function render(){
+      root.innerHTML = "";
+      const total = state.questions.length;
+
+      state.questions.forEach((q, idx) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        const qid = String(q.id ?? (idx+1));
+
+        const multi = isMultiCorrect(q);
+
+        // Header
+        const head = document.createElement("div");
+        head.className = "qhead";
+        head.innerHTML = `
+          <div>
+            <div class="qnum">Frage ${idx+1} von ${total}</div>
+            <div class="qtext">${escapeHtml(q.question)}</div>
+          </div>
+          <div class="pill">${multi ? "Mehrfachauswahl" : "Einfachauswahl"}</div>
+        `;
+        card.appendChild(head);
+
+        // Options
+        const optionsWrap = document.createElement("div");
+        optionsWrap.className = "options";
+
+        const optionKeys = Object.keys(q.options || {});
+        const inputName = `q_${qid}`;
+        optionKeys.forEach((key) => {
+          const opt = document.createElement("label");
+          opt.className = "opt";
+          const inputType = multi ? "checkbox" : "radio";
+          opt.innerHTML = `
+            <input type="${inputType}" name="${inputName}" value="${escapeAttr(key)}" />
+            <div class="key">${escapeHtml(key)}</div>
+            <div class="label">${escapeHtml(q.options[key])}</div>
+          `;
+          optionsWrap.appendChild(opt);
+        });
+        card.appendChild(optionsWrap);
+
+        // Controls
+        const controls = document.createElement("div");
+        controls.className = "controls";
+
+        const checkBtn = document.createElement("button");
+        checkBtn.type = "button";
+        checkBtn.textContent = "Prüfen";
+
+        const clearBtn = document.createElement("button");
+        clearBtn.type = "button";
+        clearBtn.textContent = "Auswahl löschen";
+
+        const statusPill = document.createElement("span");
+        statusPill.className = "pill";
+        statusPill.textContent = "Nicht geprüft";
+
+        controls.appendChild(checkBtn);
+        controls.appendChild(clearBtn);
+        controls.appendChild(statusPill);
+        card.appendChild(controls);
+
+        // Explanation
+        const explain = document.createElement("div");
+        explain.className = "explain";
+        if (q.explanation && String(q.explanation).trim().length > 0){
+          explain.textContent = q.explanation;
+        }
+        card.appendChild(explain);
+
+        // Restore checked state if any
+        const checkedState = state.checked[qid];
+        if (checkedState){
+          // disable inputs, paint
+          applyMarking(card, qid, q, checkedState.selectedKeys, checkedState.isCorrect);
+          statusPill.textContent = checkedState.isCorrect ? "Richtig ✅" : "Falsch ❌";
+          checkBtn.disabled = true;
+          if (q.explanation && String(q.explanation).trim().length > 0) explain.style.display = "block";
+        }
+
+        // Handlers
+        checkBtn.addEventListener("click", () => {
+          const inputs = card.querySelectorAll(`input[name="${CSS.escape(inputName)}"]`);
+          const selectedKeys = [];
+          inputs.forEach(inp => { if (inp.checked) selectedKeys.push(normalizeKey(inp.value)); });
+
+          if (selectedKeys.length === 0){
+            statusPill.textContent = "Bitte eine Antwort auswählen";
+            return;
+          }
+
+          const correctKeys = (q.correct || []).map(normalizeKey).sort();
+          const selSorted = selectedKeys.slice().map(normalizeKey).sort();
+
+          const isCorrect = arraysEqual(correctKeys, selSorted);
+
+          state.checked[qid] = { isCorrect, selectedKeys };
+          applyMarking(card, qid, q, selectedKeys, isCorrect);
+
+          statusPill.textContent = isCorrect ? "Richtig ✅" : "Falsch ❌";
+          checkBtn.disabled = true;
+
+          if (q.explanation && String(q.explanation).trim().length > 0){
+            explain.style.display = "block";
+          }
+
+          updateScoreUI();
+        });
+
+        clearBtn.addEventListener("click", () => {
+          const inputs = card.querySelectorAll(`input[name="${CSS.escape(inputName)}"]`);
+          inputs.forEach(inp => { inp.checked = false; });
+
+          // If already checked, do not allow changing (keeps scoring consistent)
+          if (state.checked[qid]){
+            statusPill.textContent = "Schon geprüft (zum Ändern: Reset)";
+          } else {
+            statusPill.textContent = "Auswahl gelöscht";
+          }
+        });
+
+        root.appendChild(card);
+      });
+
+      updateScoreUI();
+    }
+
+    function applyMarking(card, qid, q, selectedKeys, isCorrect){
+      const correctSet = new Set((q.correct || []).map(normalizeKey));
+      const selectedSet = new Set((selectedKeys || []).map(normalizeKey));
+
+      // Disable inputs
+      const inputs = card.querySelectorAll("input");
+      inputs.forEach(inp => {
+        inp.disabled = true;
+      });
+
+      // Paint options
+      const optionLabels = card.querySelectorAll(".opt");
+      optionLabels.forEach(label => {
+        label.classList.remove("correct","wrong");
+        const val = normalizeKey(label.querySelector("input")?.value || "");
+        if (correctSet.has(val)) label.classList.add("correct");
+        if (selectedSet.has(val) && !correctSet.has(val)) label.classList.add("wrong");
+      });
+    }
+
+    function arraysEqual(a,b){
+      if (a.length !== b.length) return false;
+      for (let i=0;i<a.length;i++){
+        if (a[i] !== b[i]) return false;
+      }
+      return true;
+    }
+
+    function escapeHtml(str){
+      return String(str)
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#39;");
+    }
+    function escapeAttr(str){
+      // minimal for attribute
+      return String(str).replaceAll('"',"&quot;").replaceAll("<","&lt;");
+    }
+
+    resetBtn.addEventListener("click", () => {
+      state.checked = {};
+      render();
+      window.scrollTo({top: 0, behavior: "smooth"});
+    });
+
+    render();
+  </script>
+</body>
+</html>
